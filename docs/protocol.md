@@ -27,7 +27,7 @@ The code may also be sent as `Authorization: Bearer <code>`.
 
 ## Server → client
 
-### `hello` — first message after the handshake
+### `hello`: first message after the handshake
 
 ```json
 {
@@ -48,9 +48,9 @@ The code may also be sent as `Authorization: Bearer <code>`.
 ```
 
 `mode` is `mirror` (the physical monitor) or `extend` (a virtual monitor sized to the phone).
-`width`/`height` may be `0` until the first frame arrives. `input` is `false` when the host cannot inject events; `input_error` then explains why (worth showing verbatim — it usually says how to fix the permission).
+`width`/`height` may be `0` until the first frame arrives. `input` is `false` when the host cannot inject events; `input_error` then explains why. It is worth showing verbatim, because it usually says how to fix the permission.
 
-### `size` — the frame dimensions changed
+### `size`: the frame dimensions changed
 
 ```json
 {"t":"size","w":1366,"h":768}
@@ -58,17 +58,17 @@ The code may also be sent as `Authorization: Bearer <code>`.
 
 Sent before the first frame and whenever the resolution changes.
 
-### `capture` — reply to `set_quality` / `set_display`
+### `capture`: reply to `set_quality` / `set_display`
 
 ```json
 {"t":"capture","fps":20,"quality":82,"scale":1.0,"mode":"extend",
  "width":1600,"height":720,"output":"pocketdesk-phone","preset":"sharp"}
 ```
 
-The values are what the host **actually applied** — fps, quality and scale are
+The values are what the host **actually applied**. fps, quality and scale are
 clamped, so a client must use this reply rather than assume its request won.
 
-### `stats` — every 5 seconds
+### `stats`: every 5 seconds
 
 ```json
 {"t":"stats","fps":19.6,"kbps":16519,"capture_fps":20.0,"clients":1}
@@ -107,7 +107,7 @@ Coordinates (`x`, `y`) are normalized **inside the frame**, `0.0 … 1.0`, origi
 
 Buttons: `left`, `right`, `middle`.
 
-Key names (`key.name`): single names from this set —
+Key names (`key.name`): single names from this set:
 
 ```
 esc tab enter backspace space delete insert home end pageup pagedown

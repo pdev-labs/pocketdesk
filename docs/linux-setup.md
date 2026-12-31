@@ -21,7 +21,7 @@ echo "wayland: $WAYLAND_DISPLAY  x11: $DISPLAY"
 | --- | --- | --- |
 | Hyprland, Sway, river, Wayfire (wlroots) | `grim` | supported |
 | X11 (any desktop) | `ffmpeg` + `x11grab` | supported |
-| GNOME / KDE on Wayland | — | not yet — needs an XDG portal capture backend ([roadmap](roadmap.md)) |
+| GNOME / KDE on Wayland | none | not yet; needs an XDG portal capture backend ([roadmap](roadmap.md)) |
 | Headless / no display | `--capture test` | for testing the app only |
 
 XWayland (`DISPLAY=:0`) **cannot** capture native Wayland windows; `ffmpeg -f x11grab` would only see X clients. Use `grim` instead.
@@ -46,7 +46,7 @@ ls -l /dev/uinput          # crw-rw---- root pocketdesk-input
 ./pocketdesk               # banner should say: input  enabled
 ```
 
-If you would rather not grant this, run `pocketdesk --read-only`: the screen still streams, input is refused by the host (not merely greyed out in the app).
+If you would rather not grant this, run `pocketdesk --read-only`: the screen still streams, and input is refused by the host, not merely greyed out in the app.
 
 ## Typical runs
 
@@ -141,7 +141,7 @@ hyprctl monitors | grep pocketdesk-phone   # while it runs
 * The phone picks the size from its own aspect ratio (1600 px on the long edge).
   A 20:9 phone asks for 1600×720.
 * The output is named `pocketdesk-phone`, sits to the right of your desktop, and is
-  removed when the host exits — or, in app-triggered mode, when the last phone
+  removed when the host exits, or, in app-triggered mode, when the last phone
   disconnects.
 * Move windows onto it with `Super+Shift+←/→`.
 * `--extend` keeps the monitor across phone reconnects. App-triggered mode recreates
@@ -153,7 +153,7 @@ hyprctl monitors | grep pocketdesk-phone   # while it runs
 | --- | --- |
 | `grim failed: failed to connect to wayland` | started outside the session (cron, ssh without env). Export `WAYLAND_DISPLAY`/`XDG_RUNTIME_DIR`, or run the systemd unit as above. |
 | Black or frozen frames | compositor blocks screencopy, or the monitor is DPMS-off. Wake it and retry. |
-| `input  disabled — cannot open /dev/uinput` | run the setup script, then re-login. Check `ls -l /dev/uinput`. |
+| `input  disabled: cannot open /dev/uinput` | run the setup script, then re-login. Check `ls -l /dev/uinput`. |
 | App shows **view only** | host is `--read-only`, or uinput setup is missing. The exact reason is in the app's toast. |
 | Connection refused | wrong IP/port, firewall, or phone on a guest/AP-isolated network. Test `/healthz` from another machine. |
 | Pointer lands offset from the touch | multi-monitor layout changed after start, or `--output` points at a different monitor. The host re-reads `hyprctl` every 4 s; restart it if that is not enough. |
