@@ -72,10 +72,12 @@ jobs:
           if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
             version_name="${GITHUB_REF_NAME#legacy-v}-legacy"
           fi
+          version_code=$(git show -s --format=%ct HEAD)
           echo "POCKETDESK_VERSION_NAME=$version_name" >> "$GITHUB_ENV"
+          echo "POCKETDESK_VERSION_CODE=$version_code" >> "$GITHUB_ENV"
           gradle --no-daemon assembleLegacyRelease \
             -PpocketdeskVersionName="${version_name}" \
-            -PpocketdeskVersionCode="${GITHUB_RUN_NUMBER}"
+            -PpocketdeskVersionCode="${version_code}"
 
       - name: Verify release signature
         shell: bash
@@ -131,7 +133,7 @@ jobs:
           size=$(stat -c %s out/pocketdesk-legacy.apk)
           sha=$(sha256sum out/pocketdesk-legacy.apk | cut -d' ' -f1)
           cat > out/latest-legacy.json <<JSON
-          {"version":"${POCKETDESK_VERSION_NAME}","versionCode":${GITHUB_RUN_NUMBER},"apk":"pocketdesk-legacy.apk","size":${size},"sha256":"${sha}"}
+          {"version":"${POCKETDESK_VERSION_NAME}","versionCode":${POCKETDESK_VERSION_CODE},"apk":"pocketdesk-legacy.apk","size":${size},"sha256":"${sha}"}
           JSON
           (cd out && sha256sum pocketdesk-legacy.apk > SHA256SUMS.txt)
           rm -f badging.txt certs.txt

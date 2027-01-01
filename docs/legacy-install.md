@@ -37,9 +37,11 @@ updates install over it and the certificate never changes.
 
 ## Download
 
-* Direct APK:
-  <https://github.com/pdev-labs/pocketdesk/releases/download/legacy-latest/pocketdesk-legacy.apk>
-* Release page (a prerelease, on purpose):
+* Direct APK from the latest release:
+  <https://github.com/pdev-labs/pocketdesk/releases/latest/download/pocketdesk-legacy.apk>
+* Release page (both `pocketdesk.apk` and `pocketdesk-legacy.apk` are attached):
+  <https://github.com/pdev-labs/pocketdesk/releases>
+* Update channel, a prerelease on purpose:
   <https://github.com/pdev-labs/pocketdesk/releases/tag/legacy-latest>
 * Size: ~16 MB. Minimum Android 5.0. No Play Store listing.
 
@@ -105,9 +107,9 @@ the computer.
 `legacy-latest` prerelease. When a newer version exists it downloads the APK,
 checks its SHA-256 and signing certificate, and opens the system installer.
 
-You can also download the APK again from the link above and install it over the
-old one. The package and key are unchanged, so your saved computers, quality
-presets and settings stay.
+You can also download the APK again from the link above or from any main release
+and install it over the old one. The package and key are unchanged, so your saved
+computers, quality presets and settings stay.
 
 > On a very old phone with an outdated trust store, the HTTPS update check can
 > fail. The app says so; download the APK manually in that case. Streaming to

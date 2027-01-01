@@ -54,34 +54,69 @@ jobs:
             echo "::warning::No ANDROID_KEYSTORE_BASE64 secret — falling back to the debug key."
           fi
 
-      - name: Build APKs
-        working-directory: android
+      - name: Compute version
+        shell: bash
         run: |
           version_name="${GITHUB_REF_NAME#v}"
           if [ "${GITHUB_REF_TYPE}" != "tag" ]; then version_name="dev-${GITHUB_RUN_NUMBER}"; fi
-          gradle --no-daemon assembleModernDebug assembleModernRelease \
-            -PpocketdeskVersionName="${version_name}" \
-            -PpocketdeskVersionCode="${GITHUB_RUN_NUMBER}"
+          # Commit time gives both workflows and both flavours the same
+          # monotonic versionCode for the same commit, so a legacy APK from a
+          # release and one from legacy-latest stay comparable.
+          version_code=$(git show -s --format=%ct HEAD)
+          echo "POCKETDESK_VERSION_NAME=$version_name" >> "$GITHUB_ENV"
+          echo "POCKETDESK_VERSION_CODE=$version_code" >> "$GITHUB_ENV"
+
+      - name: Build APKs
+        working-directory: android
+        run: |
+          gradle --no-daemon assembleModernDebug assembleModernRelease assembleLegacyRelease \
+            -PpocketdeskVersionName="${POCKETDESK_VERSION_NAME}" \
+            -PpocketdeskVersionCode="${POCKETDESK_VERSION_CODE}"
 
       - name: Verify release signature
         if: github.ref_type == 'tag'
         shell: bash
         run: |
           APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
-          "$APKSIGNER" verify --print-certs android/app/build/outputs/apk/modern/release/app-modern-release.apk | tee certs.txt
-          if ! grep -q "CN=PocketDesk" certs.txt; then
-            echo "::error::Release APK is not signed with the PocketDesk update key."
+          "$APKSIGNER" verify --print-certs android/app/build/outputs/apk/modern/release/app-modern-release.apk | tee certs-modern.txt
+          "$APKSIGNER" verify --print-certs android/app/build/outputs/apk/legacy/release/app-legacy-release.apk | tee certs-legacy.txt
+          for f in certs-modern.txt certs-legacy.txt; do
+            if ! grep -q "CN=PocketDesk" "$f"; then
+              echo "::error::Release APK ($f) is not signed with the PocketDesk update key."
+              exit 1
+            fi
+          done
+          modern_digest=$(grep "SHA-256 digest" certs-modern.txt | head -1 | sed 's/.*: //')
+          legacy_digest=$(grep "SHA-256 digest" certs-legacy.txt | head -1 | sed 's/.*: //')
+          if [ "$modern_digest" != "$legacy_digest" ]; then
+            echo "::error::Modern and legacy APKs are signed with different certificates."
             exit 1
           fi
           # Updates only install if the certificate is identical, so publish the
           # digest next to the APK for people who verify by hand.
-          grep "SHA-256 digest" certs.txt | head -1 | sed 's/.*: //' > android-cert-sha256.txt
+          echo "$modern_digest" > android-cert-sha256.txt
+
+      - name: Check legacy APK
+        shell: bash
+        run: |
+          AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt | sort -V | tail -1)
+          "$AAPT" dump badging android/app/build/outputs/apk/legacy/release/app-legacy-release.apk \
+            | grep -E "^package:|sdkVersion|targetSdkVersion|application-label:" | tee badging-legacy.txt
+          grep -q "sdkVersion:'21'" badging-legacy.txt || {
+            echo "::error::Legacy APK does not install on Android 5.0+"
+            exit 1
+          }
+          grep -q "application-label:'PocketDesk Legacy'" badging-legacy.txt || {
+            echo "::error::Legacy APK is not labelled PocketDesk Legacy"
+            exit 1
+          }
 
       - name: Collect APKs
         run: |
           mkdir -p out
           cp android/app/build/outputs/apk/modern/debug/app-modern-debug.apk out/pocketdesk-debug.apk
           cp android/app/build/outputs/apk/modern/release/app-modern-release.apk out/pocketdesk.apk
+          cp android/app/build/outputs/apk/legacy/release/app-legacy-release.apk out/pocketdesk-legacy.apk
           if [ -f android-cert-sha256.txt ]; then cp android-cert-sha256.txt out/; fi
           ls -lh out
 
@@ -209,8 +244,9 @@ jobs:
           apk_sha=$(sha256sum pocketdesk.apk | cut -d' ' -f1)
           apk_size=$(stat -c%s pocketdesk.apk)
           version="${GITHUB_REF_NAME#v}"
+          version_code=$(git show -s --format=%ct HEAD)
           printf '{"version":"%s","versionCode":%s,"apk":"pocketdesk.apk","size":%s,"sha256":"%s"}\n' \
-            "$version" "${GITHUB_RUN_NUMBER}" "$apk_size" "$apk_sha" > latest.json
+            "$version" "$version_code" "$apk_size" "$apk_sha" > latest.json
           cat latest.json
           sha256sum ./* > SHA256SUMS.txt
           cat SHA256SUMS.txt
@@ -287,7 +323,10 @@ jobs:
             headless monitor sized to your phone (1600 px on Wi-Fi, 2400 px on USB), so it
             extends the desktop instead of mirroring it. Removed automatically when you disconnect.
 
-            **Android** — `pocketdesk.apk` (sideload it). `pocketdesk-debug.apk` is the same app with the debug key.
+            **Android** — `pocketdesk.apk` (Android 8+, sideload it) and
+            `pocketdesk-legacy.apk` (Android 5.0 to 7.1, separate `dev.pocketdesk.legacy`
+            package; see `docs/legacy-install.md`). `pocketdesk-debug.apk` is the same app
+            with the debug key.
 
             **Linux** — `pocketdesk-linux-x86_64.tar.gz`, unpack and run `./pocketdesk`.
             First run prints a pairing code and QR; `sudo ./setup-linux-input.sh` enables remote mouse/keyboard.

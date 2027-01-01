@@ -75,7 +75,8 @@ You should not need to type a 64-character token or an IP address.
 Grab the files from [Releases](https://github.com/pdev-labs/pocketdesk/releases):
 
 * **Phone:** `pocketdesk.apk` (Android 8+). Sideload it; there is no Play Store listing.
-* **Older phones (Android 5.0 to 7.1):** `pocketdesk-legacy.apk` from the
+* **Older phones (Android 5.0 to 7.1):** `pocketdesk-legacy.apk` is attached to
+  every release alongside `pocketdesk.apk`, and is also on the
   [`legacy-latest`](https://github.com/pdev-labs/pocketdesk/releases/tag/legacy-latest)
   prerelease. See [the legacy install guide](docs/legacy-install.md).
 * **Linux:** `pocketdesk-linux-x86_64.tar.gz`, unpack it anywhere.
@@ -108,8 +109,9 @@ cd pocketdesk-linux-x86_64
 ### Older phones (Android 5.0 to 7.1)
 
 There is a second build for phones that never got Android 8:
-**[PocketDesk Legacy](https://github.com/pdev-labs/pocketdesk/releases/tag/legacy-latest)**
-(`pocketdesk-legacy.apk`, minimum Android 5.0 / API 21). It is the same app
+**[PocketDesk Legacy](https://github.com/pdev-labs/pocketdesk/releases)**
+(`pocketdesk-legacy.apk`, minimum Android 5.0 / API 21). Both APKs are attached to
+every release; the legacy build also has its own update channel. It is the same app
 (discovery, QR pairing, touch and touchpad input, keyboard combos, audio, screen
 modes, second screen), with the platform calls that only exist on newer Android
 replaced by their older equivalents.
